@@ -200,10 +200,10 @@
   <script>
     const WEBHOOK_URL = "https://bbc9510525b34bc0a2754ed9dc8b02.24.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/28/workflows/a0d70a33caf546d49a039dfafe6c1cf1/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=JDTqKyBCNN3tKe2iaNwRMlK0FWgfH3f2sGbouT54FRc";
 
-    const CATEGORIES = [
+   const CATEGORIES = [
       {
         id: "obras",
-        label: "I.- Obras",
+        label: "1.- Obras",
         badgeClass: "bg-sky-100 text-sky-800",
         headerBg: "bg-sky-50/70",
         stakeholders: [
@@ -214,25 +214,26 @@
       },
       {
         id: "oficina",
-        label: "II.- Oficina Central (UN)",
+        label: "2.- Oficina Central (UN)",
         badgeClass: "bg-indigo-100 text-indigo-800",
         headerBg: "bg-indigo-50/70",
         stakeholders: [
-          "Jefaturas, gerentes, subgerentes, jefes de área",
-          "BP",
-          "Gcia. Técnica, Gcia. Estudios, Gcia. Negocio, BI",
-          "Seguridad, innovación, otros"
+          "Gerente general (UN)",
+          "Liderazgo (jefaturas, gerentes, subgerentes, jefes de obra)",
+          "Business Partner",
+          "Gerencia (líderes y equipos)",
+          "Equipos de: seguridad, innovación"
         ]
       },
       {
         id: "corporativo",
-        label: "III.- Corporativo",
+        label: "3.- Corporativo",
         badgeClass: "bg-slate-200 text-slate-800",
         headerBg: "bg-slate-100/80",
         stakeholders: [
-          "Gerentes Corporativos",
+          "Gerentes corporativos",
           "GITD",
-          "Ejecutores"
+          "Jefaturas y profesionales"
         ]
       }
     ];
