@@ -164,15 +164,69 @@
       </div>
 
       <!-- Contenedor de las 3 categorías fijas -->
-      <div id="categoriesContainer" class="divide-y divide-slate-200"></div>
+      <div id="categoriesContainer" class="divide-y divide-slate-200 rounded-b-xl overflow-hidden"></div>
+    </section>
+
+    <!-- Paso 3: Relato construido + Pregunta obligatoria -->
+    <section class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+      <div class="p-5 space-y-4">
+        <h2 class="text-base sm:text-lg font-bold text-[#1B2A4A] tracking-tight">
+          Partimos del relato que construimos
+        </h2>
+
+        <!-- 3 Tarjetas del relato -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="rounded-xl bg-[#EEF2F6] p-4">
+            <div class="text-xs font-bold uppercase tracking-wide text-amber-600 mb-1.5">
+              POR QUÉ AHORA
+            </div>
+            <p class="text-xs text-[#1B2A4A] leading-relaxed">
+              Somos referentes, pero si no somos más eficientes nos quedaremos atrás y el cliente no nos elegirá.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-[#EEF2F6] p-4">
+            <div class="text-xs font-bold uppercase tracking-wide text-amber-600 mb-1.5">
+              PARA QUÉ
+            </div>
+            <p class="text-xs text-[#1B2A4A] leading-relaxed">
+              Más tiempo para pensar, información fidedigna para adelantarnos, más colaboración y mejor servicio.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-[#EEF2F6] p-4">
+            <div class="text-xs font-bold uppercase tracking-wide text-amber-600 mb-1.5">
+              QUÉ HAREMOS
+            </div>
+            <p class="text-xs text-[#1B2A4A] leading-relaxed">
+              Una forma sistemática de innovar, con la tecnología como habilitador. Nadie lo hace solo.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pregunta obligatoria -->
+        <div class="pt-2 border-t border-slate-100">
+          <label for="queCambiar" class="block text-xs font-semibold text-[#1B2A4A] mb-1.5">
+            3. ¿Qué es lo que vamos a cambiar? <span class="text-rose-500">*</span>
+          </label>
+          <textarea
+            id="queCambiar"
+            rows="3"
+            required
+            oninput="this.classList.remove('border-rose-500','ring-2','ring-rose-200')"
+            placeholder="Describe brevemente qué es lo que vamos a cambiar..."
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs resize-y focus:outline-none focus:ring-2 focus:ring-[#1B2A4A]/20 focus:border-[#1B2A4A]"
+          ></textarea>
+        </div>
+      </div>
 
       <!-- Pie con acciones -->
-      <div class="px-4 py-3 bg-slate-50/80 border-t border-slate-200 rounded-b-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="px-5 py-3 bg-slate-50/80 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <p class="text-[11px] text-slate-500">
-          <span class="text-rose-500 font-bold">*</span> Obligatorios: <strong>Nombre y Apellido</strong>, <strong>Nivel ADKAR hoy</strong> y <strong>¿Dónde queremos que esté?</strong> (o el motivo si marcas <strong>No aplica</strong>).
+          <span class="text-rose-500 font-bold">*</span> Obligatorios: <strong>Nombre y Apellido</strong>, <strong>Nivel ADKAR hoy</strong>, <strong>¿Dónde queremos que esté?</strong> (o motivo de <strong>No aplica</strong>) y <strong>¿Qué es lo que vamos a cambiar?</strong>
         </p>
 
-        <div class="flex flex-col sm:flex-row gap-2">
+        <div class="flex flex-col sm:flex-row gap-2 shrink-0">
           <button
             type="button"
             onclick="exportCSV()"
@@ -487,6 +541,9 @@
         return null;
       }
 
+      const queCambiarEl = document.getElementById("queCambiar");
+      const queCambiar = queCambiarEl.value.trim();
+
       const rows = document.querySelectorAll(".data-row");
       const items = [];
       let hasError = false;
@@ -512,7 +569,7 @@
           }
           items.push({
             responsable,
-            area: "",
+            area: queCambiar,
             nivel,
             stakeholder,
             piensa: `NO APLICA: ${reason}`,
@@ -545,7 +602,7 @@
 
           items.push({
             responsable,
-            area: "",
+            area: queCambiar,
             nivel,
             stakeholder,
             piensa: piensaEl.value.trim(),
@@ -556,9 +613,15 @@
         }
       });
 
+      if (!queCambiar) {
+        queCambiarEl.classList.add("border-rose-500", "ring-2", "ring-rose-200");
+        if (!firstErrorEl) firstErrorEl = queCambiarEl;
+        hasError = true;
+      }
+
       if (hasError) {
         if (firstErrorCatId) expandCategory(firstErrorCatId);
-        showStatus("Completa los campos obligatorios marcados en rojo (Nivel ADKAR hoy, ¿Dónde queremos que esté?, o el motivo de 'No aplica').", "error");
+        showStatus("Completa los campos obligatorios marcados en rojo (Nivel ADKAR hoy, ¿Dónde queremos que esté?, motivo de 'No aplica' y '¿Qué es lo que vamos a cambiar?').", "error");
         if (firstErrorEl) firstErrorEl.focus();
         return null;
       }
@@ -587,6 +650,7 @@
 
       const headers = [
         "Nombre y Apellido",
+        "¿Qué es lo que vamos a cambiar?",
         "Nivel",
         "Stakeholder",
         "¿Qué sabe o piensa hoy del cambio? / Motivo No Aplica",
@@ -600,6 +664,7 @@
         headers.map(escapeCSV).join(";"),
         ...data.map(r => [
           r.responsable,
+          r.area,
           r.nivel,
           r.stakeholder,
           r.piensa,
