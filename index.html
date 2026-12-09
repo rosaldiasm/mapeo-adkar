@@ -357,6 +357,8 @@
       "Reforzamiento"
     ];
 
+    let shouldResetOnClose = false;
+
     function toggleAdkarGuide() {
       const guide = document.getElementById("adkarGuide");
       const chevron = document.getElementById("guideChevron");
@@ -513,6 +515,7 @@
 
     function renderInitialTable() {
       const container = document.getElementById("categoriesContainer");
+      container.innerHTML = "";
 
       CATEGORIES.forEach(cat => {
         const section = document.createElement("div");
@@ -564,6 +567,22 @@
           rowsDiv.appendChild(createRowElement(cat, st, false));
         });
       });
+    }
+
+    function resetSurveyForm() {
+      const responsableEl = document.getElementById("responsable");
+      const queCambiarEl = document.getElementById("queCambiar");
+
+      responsableEl.value = "";
+      responsableEl.classList.remove("border-rose-500", "ring-2", "ring-rose-200");
+
+      queCambiarEl.value = "";
+      queCambiarEl.style.height = "";
+      queCambiarEl.classList.remove("border-rose-500", "ring-2", "ring-rose-200");
+
+      hideStatus();
+      renderInitialTable();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function collectAndValidate() {
@@ -681,7 +700,9 @@
       document.getElementById("topStatusMsg").classList.add("hidden");
     }
 
-    function setResultModal(state, title, message) {
+    function setResultModal(state, title, message, resetAfter = false) {
+      shouldResetOnClose = resetAfter;
+
       const modal = document.getElementById("resultModal");
       const iconWrap = document.getElementById("modalIconWrap");
       const iconLoading = document.getElementById("modalIconLoading");
@@ -716,6 +737,10 @@
 
     function closeResultModal() {
       document.getElementById("resultModal").classList.add("hidden");
+      if (shouldResetOnClose) {
+        shouldResetOnClose = false;
+        resetSurveyForm();
+      }
     }
 
     async function submitData() {
@@ -731,7 +756,8 @@
       setResultModal(
         "loading",
         "Enviando respuestas...",
-        "Estamos guardando tu información. Por favor espera unos segundos y no cierres esta ventana."
+        "Estamos guardando tu información. Por favor espera unos segundos y no cierres esta ventana.",
+        false
       );
 
       try {
@@ -743,11 +769,11 @@
 
         if (!res.ok) throw new Error("Error en el envío");
 
-        const msg = "¡Respuestas enviadas correctamente! Gracias por participar. Ya puedes cerrar esta ventana con tranquilidad.";
-        setResultModal("success", "¡Respuestas enviadas!", msg);
+        const msg = "¡Respuestas enviadas correctamente! Gracias por participar. Al presionar Entendido se limpiará la encuesta.";
+        setResultModal("success", "¡Respuestas enviadas!", msg, true);
       } catch (err) {
         const msg = "No se pudo enviar automáticamente. Por favor espera unos segundos e intenta nuevamente sin cerrar la ventana.";
-        setResultModal("error", "No se pudo completar el envío", msg);
+        setResultModal("error", "No se pudo completar el envío", msg, false);
       } finally {
         btn.disabled = false;
         btnText.textContent = "Enviar respuestas";
