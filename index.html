@@ -26,6 +26,17 @@
 
   <div class="max-w-7xl mx-auto space-y-3">
 
+    <!-- Alerta superior (errores de validación / mensajes) con cruz para cerrar -->
+    <div id="topStatusMsg" class="hidden p-3.5 rounded-xl text-xs font-medium flex items-start justify-between gap-3 shadow-xs">
+      <span id="topStatusText" class="leading-relaxed"></span>
+      <button
+        type="button"
+        onclick="hideStatus()"
+        title="Cerrar mensaje"
+        class="text-current opacity-70 hover:opacity-100 font-bold text-base leading-none px-1 cursor-pointer shrink-0"
+      >&times;</button>
+    </div>
+
     <!-- Encabezado compacto + botón Guía ADKAR -->
     <header class="bg-white rounded-xl shadow-xs border border-slate-200/80 px-5 py-3.5 relative overflow-hidden">
       <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#1B2A4A] via-[#39517A] to-[#AFC2DA]"></div>
@@ -232,52 +243,44 @@
           onclick="submitData()"
           class="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-[#1B2A4A] text-white hover:bg-[#243761] disabled:opacity-70 disabled:cursor-not-allowed text-xs font-medium transition cursor-pointer shrink-0"
         >
-          <svg id="submitSpinner" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-          </svg>
           <span id="submitBtnText">Enviar respuestas</span>
         </button>
       </div>
-
-      <!-- Aviso visible durante el envío -->
-      <div id="sendingBanner" class="hidden px-5 py-2.5 bg-sky-50 border-t border-sky-200 text-sky-900 text-xs font-medium flex items-center gap-2">
-        <svg class="w-4 h-4 animate-spin text-sky-700 shrink-0" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-        </svg>
-        <span>Guardando tus respuestas... Por favor espera unos segundos y no cierres esta ventana.</span>
-      </div>
     </section>
-
-    <!-- Mensaje de estado inferior (respaldo) -->
-    <div id="statusMsg" class="hidden p-3 rounded-lg text-xs font-medium"></div>
 
   </div>
 
-  <!-- Popup / Modal centrado de confirmación o error -->
+  <!-- Popup / Modal único (cargando, éxito o error) -->
   <div id="resultModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 text-center space-y-4">
-      <div id="modalIconWrap" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-emerald-100 text-emerald-700">
-        <svg id="modalIconSuccess" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <div id="modalIconWrap" class="w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-sky-100 text-sky-700">
+        <!-- Spinner cargando -->
+        <svg id="modalIconLoading" class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+        </svg>
+        <!-- Check éxito -->
+        <svg id="modalIconSuccess" class="hidden w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
         </svg>
+        <!-- Alerta error -->
         <svg id="modalIconError" class="hidden w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86l-8 14A2 2 0 004 21h16a2 2 0 001.71-3.14l-8-14a2 2 0 00-3.42 0z" />
         </svg>
       </div>
 
       <div class="space-y-1.5">
-        <h3 id="modalTitle" class="text-base font-bold text-[#1B2A4A]">¡Respuestas enviadas!</h3>
+        <h3 id="modalTitle" class="text-base font-bold text-[#1B2A4A]">Enviando respuestas...</h3>
         <p id="modalMessage" class="text-xs text-slate-600 leading-relaxed">
-          Tus respuestas se guardaron correctamente. Ya puedes cerrar esta pestaña si lo deseas.
+          Estamos guardando tu información. Por favor espera unos segundos y no cierres esta ventana.
         </p>
       </div>
 
       <button
         type="button"
+        id="modalCloseBtn"
         onclick="closeResultModal()"
-        class="w-full py-2.5 px-4 rounded-xl bg-[#1B2A4A] hover:bg-[#243761] text-white text-xs font-semibold transition cursor-pointer"
+        class="hidden w-full py-2.5 px-4 rounded-xl bg-[#1B2A4A] hover:bg-[#243761] text-white text-xs font-semibold transition cursor-pointer"
       >
         Entendido
       </button>
@@ -655,44 +658,55 @@
       if (hasError) {
         if (firstErrorCatId) expandCategory(firstErrorCatId);
         showStatus("Completa los campos obligatorios marcados en rojo (Nivel ADKAR hoy, ¿Dónde queremos que esté?, motivo de 'No aplica' y '¿Qué es lo que vamos a cambiar?').", "error");
-        if (firstErrorEl) firstErrorEl.focus();
         return null;
       }
 
       return items;
     }
 
-    function showStatus(message, type = "success") {
-      const box = document.getElementById("statusMsg");
-      box.textContent = message;
-      box.className = "p-3 rounded-lg text-xs font-medium " + (
+    function showStatus(message, type = "error") {
+      const box = document.getElementById("topStatusMsg");
+      const text = document.getElementById("topStatusText");
+      text.textContent = message;
+      box.className = "p-3.5 rounded-xl text-xs font-medium flex items-start justify-between gap-3 shadow-xs " + (
         type === "success"
           ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
           : "bg-rose-50 text-rose-800 border border-rose-200"
       );
       box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function hideStatus() {
-      document.getElementById("statusMsg").classList.add("hidden");
+      document.getElementById("topStatusMsg").classList.add("hidden");
     }
 
-    function openResultModal(type, title, message) {
+    function setResultModal(state, title, message) {
       const modal = document.getElementById("resultModal");
       const iconWrap = document.getElementById("modalIconWrap");
+      const iconLoading = document.getElementById("modalIconLoading");
       const iconSuccess = document.getElementById("modalIconSuccess");
       const iconError = document.getElementById("modalIconError");
       const titleEl = document.getElementById("modalTitle");
       const msgEl = document.getElementById("modalMessage");
+      const closeBtn = document.getElementById("modalCloseBtn");
 
-      if (type === "success") {
+      iconLoading.classList.add("hidden");
+      iconSuccess.classList.add("hidden");
+      iconError.classList.add("hidden");
+
+      if (state === "loading") {
+        iconWrap.className = "w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-sky-100 text-sky-700";
+        iconLoading.classList.remove("hidden");
+        closeBtn.classList.add("hidden");
+      } else if (state === "success") {
         iconWrap.className = "w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-emerald-100 text-emerald-700";
         iconSuccess.classList.remove("hidden");
-        iconError.classList.add("hidden");
+        closeBtn.classList.remove("hidden");
       } else {
         iconWrap.className = "w-12 h-12 rounded-full mx-auto flex items-center justify-center bg-rose-100 text-rose-700";
-        iconSuccess.classList.add("hidden");
         iconError.classList.remove("hidden");
+        closeBtn.classList.remove("hidden");
       }
 
       titleEl.textContent = title;
@@ -709,15 +723,16 @@
       if (!data) return;
 
       const btn = document.getElementById("submitBtn");
-      const spinner = document.getElementById("submitSpinner");
       const btnText = document.getElementById("submitBtnText");
-      const sendingBanner = document.getElementById("sendingBanner");
 
       btn.disabled = true;
-      spinner.classList.remove("hidden");
       btnText.textContent = "Enviando...";
-      sendingBanner.classList.remove("hidden");
       hideStatus();
+      setResultModal(
+        "loading",
+        "Enviando respuestas...",
+        "Estamos guardando tu información. Por favor espera unos segundos y no cierres esta ventana."
+      );
 
       try {
         const res = await fetch(WEBHOOK_URL, {
@@ -729,17 +744,13 @@
         if (!res.ok) throw new Error("Error en el envío");
 
         const msg = "¡Respuestas enviadas correctamente! Gracias por participar. Ya puedes cerrar esta ventana con tranquilidad.";
-        showStatus(msg, "success");
-        openResultModal("success", "¡Respuestas enviadas!", msg);
+        setResultModal("success", "¡Respuestas enviadas!", msg);
       } catch (err) {
         const msg = "No se pudo enviar automáticamente. Por favor espera unos segundos e intenta nuevamente sin cerrar la ventana.";
-        showStatus(msg, "error");
-        openResultModal("error", "No se pudo completar el envío", msg);
+        setResultModal("error", "No se pudo completar el envío", msg);
       } finally {
         btn.disabled = false;
-        spinner.classList.add("hidden");
         btnText.textContent = "Enviar respuestas";
-        sendingBanner.classList.add("hidden");
       }
     }
 
